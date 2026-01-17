@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Eternity | For My One & Only</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent: #e5c07b;
+            --bg: #080808;
+            --sidebar: #111111;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        body { background: var(--bg); color: white; font-family: 'Inter', sans-serif; height: 100vh; display: flex; overflow: hidden; }
+
+        /* Custom Cursor */
+        #cursor { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; box-shadow: 0 0 20px var(--accent); }
+
+        /* Navigation Sidebar */
+        .sidebar { width: 300px; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 40px 20px; z-index: 100; overflow-y: auto; }
+        .sidebar h2 { font-family: 'Cinzel'; color: var(--accent); font-size: 1.5rem; margin-bottom: 40px; text-align: center; }
+        
+        .nav-item { 
+            padding: 15px 20px; margin-bottom: 8px; border-radius: 12px; cursor: pointer; color: #666; 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-size: 0.85rem; font-weight: 600;
+            display: flex; align-items: center; border: 1px solid transparent;
+        }
+        .nav-item:hover, .nav-item.active { background: var(--glass); color: var(--accent); border-color: var(--border); transform: translateX(10px); }
+
+        /* Main Display Area */
+        .viewport { flex: 1; position: relative; overflow-y: auto; scroll-behavior: smooth; padding: 60px; }
+        .tab-content { display: none; min-height: 80vh; animation: pageFade 0.6s ease-out; }
+        .tab-content.active { display: block; }
+
+        @keyframes pageFade { from { opacity: 0; filter: blur(10px); transform: scale(0.98); } to { opacity: 1; filter: blur(0); transform: scale(1); } }
+
+        /* Sections Styling */
+        .grid-layout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-top: 30px; }
+        .card { background: var(--glass); border: 1px solid var(--border); padding: 30px; border-radius: 20px; backdrop-filter: blur(10px); transition: 0.3s; }
+        .card:hover { border-color: var(--accent); background: rgba(255,255,255,0.06); }
+        
+        h1 { font-family: 'Cinzel'; font-size: 4rem; margin-bottom: 20px; color: white; }
+        .highlight { color: var(--accent); }
+
+        /* Vault Specific */
+        #vault-lock { text-align: center; max-width: 400px; margin: 100px auto; }
+        input { background: none; border: 1px solid var(--border); padding: 15px; color: white; border-radius: 10px; width: 100%; text-align: center; margin-bottom: 20px; font-size: 1.2rem; }
+        
+        /* Stars Canvas */
+        #stars { position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <canvas id="stars"></canvas>
+
+    <div class="sidebar">
+        <h2>Eternity v2.6</h2>
+        <div class="nav-item active" onclick="showTab(event, 't1')">01. DASHBOARD</div>
+        <div class="nav-item" onclick="showTab(event, 't2')">02. OUR TIMELINE</div>
+        <div class="nav-item" onclick="showTab(event, 't3')">03. IMAGE ARCHIVE</div>
+        <div class="nav-item" onclick="showTab(event, 't4')">04. COORDINATES</div>
+        <div class="nav-item" onclick="showTab(event, 't5')">05. THE CINEMA</div>
+        <div class="nav-item" onclick="showTab(event, 't6')">06. AUDIO WAVES</div>
+        <div class="nav-item" onclick="showTab(event, 't7')">07. FUTURE PLANS</div>
+        <div class="nav-item" onclick="showTab(event, 't8')">08. THE PRIVATE VAULT</div>
+        <div class="nav-item" onclick="showTab(event, 't9')">09. 100 REASONS</div>
+        <div class="nav-item" onclick="showTab(event, 't10')">10. MILESTONES</div>
+        <div class="nav-item" onclick="showTab(event, 't11')">11. FRIENDS GUESTBOOK</div>
+        <div class="nav-item" onclick="showTab(event, 't12')">12. ATMOSPHERE</div>
+        <div class="nav-item" onclick="showTab(event, 't13')">13. DAILY AFFIRMATION</div>
+        <div class="nav-item" onclick="showTab(event, 't14')">14. SURPRISE CLUES</div>
+        <div class="nav-item" onclick="showTab(event, 't15')" style="color:var(--accent)">15. INITIATE BIRTHDAY</div>
+    </div>
+
+    <div class="viewport">
+        <section id="t1" class="tab-content active">
+            <h1>System <span class="highlight">Status</span></h1>
+            <div class="grid-layout">
+                <div class="card"><h3>Heart Rate</h3><p>Synced with Yours</p></div>
+                <div class="card"><h3>Days Loved</h3><p id="counter">...</p></div>
+                <div class="card"><h3>Security</h3><p>End-to-End Devotion</p></div>
+            </div>
+            <div class="card" style="margin-top:25px">
+                <h2>Welcome back, [Name].</h2>
+                <p>This system was designed to archive every reason why you are the most incredible person in existence.</p>
+            </div>
+        </section>
+
+        <section id="t2" class="tab-content">
+            <h1>The <span class="highlight">Timeline</span></h1>
+            <div class="card"><h3>Jan 2024</h3><p>The moment everything changed.</p></div>
+            <div class="card" style="margin-top:15px"><h3>June 2024</h3><p>Our first deep conversation.</p></div>
+        </section>
+
+        <section id="t8" class="tab-content">
+            <div id="vault-lock">
+                <h1>The <span class="highlight">Vault</span></h1>
+                <input type="password" id="pin" placeholder="ENTER 4-DIGIT PIN">
+                <button class="nav-item" onclick="unlock()" style="width:100%; justify-content:center">ACCESS DATABASE</button>
+                <div id="hidden-letter" style="display:none; margin-top:40px" class="card">
+                    <p>This is where your 10,000-line equivalent of feelings goes. A truly professional, deeply encrypted letter.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="t15" class="tab-content">
+            <h1>Execute <span class="highlight">Celebration</span></h1>
+            <button class="card" style="width:100%; font-size:2rem; color:var(--accent)" onclick="party()">CLICK TO START SURPRISE</button>
+        </section>
+        
+        </div>
+
+    <script>
+        // 1. Cursor Logic
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', e => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+
+        // 2. Navigation Logic
+        function showTab(e, tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            e.currentTarget.classList.add('active');
+        }
+
+        // 3. Vault Logic
+        function unlock() {
+            const pin = document.getElementById('pin').value;
+            if(pin === "2026") { // Set her birth year
+                document.getElementById('hidden-letter').style.display = 'block';
+                confetti({ particleCount: 150 });
+            } else { alert("Access Denied."); }
+        }
+
+        // 4. Counter Logic
+        const start = new Date("2023-01-01"); // Set your date
+        const today = new Date();
+        const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+        document.getElementById('counter').innerText = diff + " Days and counting";
+
+        // 5. Background Stars
+        const canvas = document.getElementById('stars');
+        const ctx = canvas.getContext('2d');
+        let starArray = [];
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for(let i=0; i<200; i++) starArray.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*1.5});
+        }
+        function animate() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.fillStyle = "white";
+            starArray.forEach(s => {
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+                s.y -= 0.2; if(s.y < 0) s.y = canvas.height;
+            });
+            requestAnimationFrame(animate);
+        }
+        init(); animate();
+
+        function party() { confetti({ particleCount: 400, spread: 100, origin: { y: 0.6 } }); }
+    </script>
+</body>
+</html>
